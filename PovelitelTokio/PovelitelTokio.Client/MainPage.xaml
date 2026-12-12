@@ -1,0 +1,372 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PovelitelTokio.Client.MainPage"
+             Title="Повелитель Токио"
+             BackgroundColor="#F7EFE6">
+
+    <ScrollView Padding="16">
+        <VerticalStackLayout Spacing="14"
+                             HorizontalOptions="Fill">
+4
+            <!-- Экран входа -->
+            <Border x:Name="LoginPanel"
+                    Padding="24"
+                    Stroke="#DECDBB"
+                    StrokeThickness="1.5"
+                    BackgroundColor="#FFFDF9"
+                    MaximumWidthRequest="460"
+                    HorizontalOptions="Center"
+                    Margin="0,36,0,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="18" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="ПОВЕЛИТЕЛЬ ТОКИО"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="#1E243B"
+                           HorizontalTextAlignment="Center" />
+
+                    <Label Text="Комната на 4 игроков • Сражение монстров за Токио"
+                           FontSize="13"
+                           TextColor="#6E6259"
+                           HorizontalTextAlignment="Center"
+                           LineBreakMode="WordWrap" />
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Никнейм"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#1E243B" />
+                        <Border Padding="10,4"
+                                Stroke="#C9B59F"
+                                StrokeThickness="1.5"
+                                BackgroundColor="#FBF5EE">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Entry x:Name="NicknameEntry"
+                                   Placeholder="Например, Гигазавр"
+                                   TextColor="#1E243B"
+                                   PlaceholderColor="#9C8E82"
+                                   BackgroundColor="Transparent"
+                                   HandlerChanged="OnEntryHandlerChanged" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Почта (латиница, без пробелов, например name@domain.ru)"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#1E243B"
+                               LineBreakMode="WordWrap" />
+                        <Border Padding="10,4"
+                                Stroke="#C9B59F"
+                                StrokeThickness="1.5"
+                                BackgroundColor="#FBF5EE">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="12" />
+                            </Border.StrokeShape>
+                            <Entry x:Name="EmailEntry"
+                                   Placeholder="player@mail.ru"
+                                   Keyboard="Email"
+                                   TextColor="#1E243B"
+                                   PlaceholderColor="#9C8E82"
+                                   BackgroundColor="Transparent"
+                                   HandlerChanged="OnEntryHandlerChanged" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Button x:Name="ConnectButton"
+                            Text="Войти в игру →"
+                            Clicked="OnConnectClicked"
+                            BackgroundColor="#462b70"
+                            TextColor="#FFFDF9"
+                            FontAttributes="Bold"
+                            HeightRequest="46"
+                            CornerRadius="23" />
+
+                    <Label x:Name="StatusLabel"
+                           IsVisible="False"
+                           Text=""
+                           FontSize="13"
+                           TextColor="#B91C1C"
+                           HorizontalTextAlignment="Center"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Экран наблюдателя: подключившиеся к идущей или завершённой партии
+                 видят только счёт игроков, играть они не могут -->
+            <Border x:Name="SpectatorPanel"
+                    IsVisible="False"
+                    Padding="24"
+                    Stroke="#DECDBB"
+                    StrokeThickness="1.5"
+                    BackgroundColor="#FFFDF9"
+                    MaximumWidthRequest="540"
+                    HorizontalOptions="Center"
+                    Margin="0,36,0,0">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="18" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="РЕЖИМ НАБЛЮДЕНИЯ"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           TextColor="#462b70"
+                           HorizontalTextAlignment="Center" />
+
+                    <Label x:Name="SpectatorReasonLabel"
+                           Text="Комната рассчитана на 4 игроков."
+                           FontSize="14"
+                           TextColor="#1E243B"
+                           HorizontalTextAlignment="Center"
+                           LineBreakMode="WordWrap" />
+
+                    <Label x:Name="SpectatorRoomInfoLabel"
+                           Text="Игроков за столом: 4/4"
+                           FontSize="13"
+                           TextColor="#6E6259"
+                           HorizontalTextAlignment="Center"
+                           LineBreakMode="WordWrap" />
+
+                    <Border Padding="12"
+                            Stroke="#DECDBB"
+                            StrokeThickness="1.5"
+                            BackgroundColor="#FBF5EE">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout x:Name="SpectatorPlayersContainer"
+                                             Spacing="6" />
+                    </Border>
+
+                    <!-- Новые игроки не подключаются к игре: наблюдателю доступен
+                         только счёт игроков -->
+                    <Button Text="Назад ко входу"
+                            Clicked="OnBackToLoginClicked"
+                            BackgroundColor="#E5D2BC"
+                            TextColor="#1E243B"
+                            BorderColor="#C9B59F"
+                            BorderWidth="1.5"
+                            FontAttributes="Bold"
+                            Padding="16,10"
+                            Margin="6"
+                            CornerRadius="20" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Игровой стол -->
+            <VerticalStackLayout x:Name="GamePanel"
+                                 IsVisible="False"
+                                 Spacing="14"
+                                 HorizontalOptions="Fill">
+
+                <!-- Баннер победителя -->
+                <Border x:Name="GameOverBanner"
+                        IsVisible="False"
+                        Padding="16"
+                        Stroke="#462b70"
+                        StrokeThickness="2"
+                        BackgroundColor="#FFFDF9"
+                        HorizontalOptions="Fill">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="10">
+                        <Label x:Name="GameOverLabel"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="#462b70"
+                               HorizontalTextAlignment="Center"
+                               LineBreakMode="WordWrap" />
+
+                        <!-- Партия окончена — только выход к экрану входа -->
+                        <Button x:Name="ExitToLoginButton"
+                                Text="Выйти"
+                                Clicked="OnBackToLoginClicked"
+                                BackgroundColor="#E5D2BC"
+                                TextColor="#1E243B"
+                                BorderColor="#C9B59F"
+                                BorderWidth="1.5"
+                                FontAttributes="Bold"
+                                Padding="16,8"
+                                Margin="6"
+                                CornerRadius="20" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Верхняя панель статуса и последнего события -->
+                <Border Padding="16,14"
+                        Stroke="#DECDBB"
+                        StrokeThickness="1.5"
+                        BackgroundColor="#FFFDF9"
+                        HorizontalOptions="Fill">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="4">
+                        <Label x:Name="PhaseLabel"
+                               Text="Ожидание игроков..."
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#462b70"
+                               LineBreakMode="WordWrap" />
+                        <Label x:Name="EventLabel"
+                               Text=""
+                               FontSize="14"
+                               TextColor="#3B332C"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Адаптивная сетка: 2 колонки на широком экране, 1 колонка на узком -->
+                <Grid x:Name="BoardGrid"
+                      ColumnDefinitions="0.95*,1.35*"
+                      RowDefinitions="Auto"
+                      ColumnSpacing="14"
+                      RowSpacing="14"
+                      HorizontalOptions="Fill">
+
+                    <!-- Колонка 1: Активные игроки и Токио -->
+                    <Border x:Name="PlayersPanel"
+                            Grid.Column="0"
+                            Grid.Row="0"
+                            Padding="16"
+                            Stroke="#DECDBB"
+                            StrokeThickness="1.5"
+                            BackgroundColor="#FFFDF9"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Start">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="16" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Fill">
+                            <Label Text="Игроки и Токио (до 4)"
+                                   FontSize="17"
+                                   FontAttributes="Bold"
+                                   TextColor="#1E243B"
+                                   LineBreakMode="WordWrap" />
+                            <VerticalStackLayout x:Name="PlayersContainer"
+                                                 Spacing="8"
+                                                 HorizontalOptions="Fill" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Колонка 2: Игра (кубики и рынок карт) -->
+                    <VerticalStackLayout x:Name="GameplayPanel"
+                                         Grid.Column="1"
+                                         Grid.Row="0"
+                                         Spacing="14"
+                                         HorizontalOptions="Fill">
+
+                        <!-- Кубики и кнопки хода -->
+                        <Border Padding="16"
+                                Stroke="#DECDBB"
+                                StrokeThickness="1.5"
+                                BackgroundColor="#FFFDF9"
+                                HorizontalOptions="Fill">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="10" HorizontalOptions="Fill">
+                                <Label Text="Бросок кубиков"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="#1E243B" />
+                                <Label x:Name="TurnInfoLabel"
+                                       Text="Бросков осталось: 3 из 3"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#D95D24" />
+                                <Label Text="Нажмите на кубик, чтобы зафиксировать его перед перебросом"
+                                       FontSize="12"
+                                       TextColor="#6E6259"
+                                       LineBreakMode="WordWrap" />
+
+                                <!-- Сетка кубиков: обычный Grid со Star-колонками.
+                                     ВАЖНО: здесь не FlexLayout — его Flex-движок измеряет детей
+                                     с бесконечной шириной, Star-колонки деградируют до
+                                     авторазмера по тексту, и кубики «прыгают» при нажатии. -->
+                                <Grid x:Name="DiceContainer"
+                                      ColumnSpacing="8"
+                                      RowSpacing="8"
+                                      Margin="0,4,0,4" />
+
+                                <FlexLayout Wrap="Wrap"
+                                            JustifyContent="Center"
+                                            AlignItems="Center"
+                                            Margin="0,4,0,0">
+                                    <Button x:Name="RollButton"
+                                            Text="Бросить кубики"
+                                            Clicked="OnRollClicked"
+                                            BackgroundColor="#462b70"
+                                            TextColor="#FFFDF9"
+                                            FontAttributes="Bold"
+                                            Padding="18,10"
+                                            Margin="6"
+                                            CornerRadius="20" />
+
+                                    <Button x:Name="EndTurnButton"
+                                            Text="Завершить ход"
+                                            Clicked="OnEndTurnClicked"
+                                            BackgroundColor="#D95D24"
+                                            TextColor="#FFFDF9"
+                                            FontAttributes="Bold"
+                                            Padding="18,10"
+                                            Margin="6"
+                                            CornerRadius="20" />
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Рынок спецкарт за энергию -->
+                        <Border Padding="16"
+                                Stroke="#DECDBB"
+                                StrokeThickness="1.5"
+                                BackgroundColor="#FFFDF9"
+                                HorizontalOptions="Fill">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="16" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="10" HorizontalOptions="Fill">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <Label x:Name="ShopTitleLabel"
+                                           Grid.Column="0"
+                                           Text="Рынок карт за энергию"
+                                           FontSize="17"
+                                           FontAttributes="Bold"
+                                           TextColor="#1E243B"
+                                           VerticalOptions="Center"
+                                           LineBreakMode="WordWrap" />
+                                    <Button x:Name="RefreshShopButton"
+                                            Grid.Column="1"
+                                            Text="Обновить (2 ⚡)"
+                                            Clicked="OnRefreshShopClicked"
+                                            BackgroundColor="#E5D2BC"
+                                            TextColor="#1E243B"
+                                            BorderColor="#C9B59F"
+                                            BorderWidth="1.5"
+                                            FontAttributes="Bold"
+                                            Padding="14,8"
+                                            CornerRadius="18" />
+                                </Grid>
+
+                                <VerticalStackLayout x:Name="ShopContainer"
+                                                     Spacing="8"
+                                                     HorizontalOptions="Fill" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                    </VerticalStackLayout>
+                </Grid>
+
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

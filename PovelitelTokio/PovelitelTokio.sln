@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PovelitelTokio.Server", "PovelitelTokio.Server\PovelitelTokio.Server.csproj", "{271A1181-8113-482C-AC3E-5CDFC5456EC2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PovelitelTokio.Client", "PovelitelTokio.Client\PovelitelTokio.Client.csproj", "{54628D3F-DAA2-4A34-A337-9723F88E5E18}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "XProtokol", "XProtokol\XProtokol.csproj", "{1BD23D4D-C545-40E0-BE53-FA80F74181CE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{271A1181-8113-482C-AC3E-5CDFC5456EC2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{271A1181-8113-482C-AC3E-5CDFC5456EC2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{271A1181-8113-482C-AC3E-5CDFC5456EC2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{271A1181-8113-482C-AC3E-5CDFC5456EC2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{54628D3F-DAA2-4A34-A337-9723F88E5E18}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{54628D3F-DAA2-4A34-A337-9723F88E5E18}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{54628D3F-DAA2-4A34-A337-9723F88E5E18}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{54628D3F-DAA2-4A34-A337-9723F88E5E18}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1BD23D4D-C545-40E0-BE53-FA80F74181CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1BD23D4D-C545-40E0-BE53-FA80F74181CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1BD23D4D-C545-40E0-BE53-FA80F74181CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1BD23D4D-C545-40E0-BE53-FA80F74181CE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
