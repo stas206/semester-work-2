@@ -43,7 +43,7 @@ public sealed class TokyoGameEngine
     private readonly List<SpecialCardDto> _discardPile = new();
     private readonly List<SpecialCardDto> _shopCards = new();
 
-    private string _phase = "WAITING_PLAYERS"; // WAITING_PLAYERS, PLAYING, FINISHED
+    private string _phase = "WAITING_PLAYERS"; 
     private int _currentTurnIndex;
     private int _rollsLeftInTurn = 3;
     private string _tokyoPlayerId = string.Empty;
@@ -60,7 +60,6 @@ public sealed class TokyoGameEngine
             string cleanNick = string.IsNullOrWhiteSpace(nickname) ? $"Monster_{_players.Count + 1}" : nickname.Trim();
             string cleanEmail = string.IsNullOrWhiteSpace(email) ? "player@tokyo.local" : email.Trim();
 
-            // Повторный Join от уже играющего клиента — не создаём дубликат игрока.
             var existing = _players.FirstOrDefault(p => p.SessionId == sessionId);
             if (existing != null)
             {
@@ -90,8 +89,6 @@ public sealed class TokyoGameEngine
                 };
             }
 
-            // Партия уже идёт или завершена: новые игроки не подключаются,
-            // клиент может только смотреть счёт.
             string reason = _phase == "PLAYING"
                 ? "Игра уже идёт (4/4). Подключение игроков закрыто."
                 : _phase == "FINISHED"
@@ -119,9 +116,6 @@ public sealed class TokyoGameEngine
 
             var player = _players[idx];
 
-            // Партия завершена — новой не будет: комната не сбрасывается,
-            // а отключившийся игрок остаётся в итоговой таблице (IsConnected = false),
-            // чтобы финальный счёт был виден всем, кто подключится.
             if (_phase == "FINISHED")
             {
                 player.IsConnected = false;
@@ -376,16 +370,14 @@ public sealed class TokyoGameEngine
     {
         lock (_lock)
         {
-            // Игрок — тот, кто числится в текущей партии; все остальные
-            // подключённые клиенты — наблюдатели, им доступен только счёт.
             bool isPlayer = _players.Any(p => p.SessionId == sessionId);
             if (!isPlayer)
             {
                 string notice = _phase == "PLAYING"
-                    ? "Игра уже идёт. Новые игроки не подключаются — доступен только просмотр счёта."
+                    ? "Игра уже идёт. Доступен только просмотр счёта."
                     : _phase == "FINISHED"
-                        ? "Партия завершена. Новые игроки не подключаются — доступен только просмотр счёта."
-                        : "Вы наблюдатель — новые игроки не подключаются, доступен только просмотр счёта.";
+                        ? "Партия завершена. Доступен только просмотр счёта."
+                        : "Вы наблюдатель — доступен только просмотр счёта.";
 
                 return BuildSnapshotInternal(isSpectator: true, roomNotice: notice);
             }

@@ -8,8 +8,6 @@
     <ScrollView Padding="16">
         <VerticalStackLayout Spacing="14"
                              HorizontalOptions="Fill">
-4
-            <!-- Экран входа -->
             <Border x:Name="LoginPanel"
                     Padding="24"
                     Stroke="#DECDBB"
@@ -97,9 +95,7 @@
                            LineBreakMode="WordWrap" />
                 </VerticalStackLayout>
             </Border>
-
-            <!-- Экран наблюдателя: подключившиеся к идущей или завершённой партии
-                 видят только счёт игроков, играть они не могут -->
+            
             <Border x:Name="SpectatorPanel"
                     IsVisible="False"
                     Padding="24"
@@ -144,9 +140,7 @@
                         <VerticalStackLayout x:Name="SpectatorPlayersContainer"
                                              Spacing="6" />
                     </Border>
-
-                    <!-- Новые игроки не подключаются к игре: наблюдателю доступен
-                         только счёт игроков -->
+                    
                     <Button Text="Назад ко входу"
                             Clicked="OnBackToLoginClicked"
                             BackgroundColor="#E5D2BC"
@@ -160,13 +154,11 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Игровой стол -->
             <VerticalStackLayout x:Name="GamePanel"
                                  IsVisible="False"
                                  Spacing="14"
                                  HorizontalOptions="Fill">
 
-                <!-- Баннер победителя -->
                 <Border x:Name="GameOverBanner"
                         IsVisible="False"
                         Padding="16"
@@ -185,7 +177,6 @@
                                HorizontalTextAlignment="Center"
                                LineBreakMode="WordWrap" />
 
-                        <!-- Партия окончена — только выход к экрану входа -->
                         <Button x:Name="ExitToLoginButton"
                                 Text="Выйти"
                                 Clicked="OnBackToLoginClicked"
@@ -200,7 +191,6 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Верхняя панель статуса и последнего события -->
                 <Border Padding="16,14"
                         Stroke="#DECDBB"
                         StrokeThickness="1.5"
@@ -224,7 +214,6 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Адаптивная сетка: 2 колонки на широком экране, 1 колонка на узком -->
                 <Grid x:Name="BoardGrid"
                       ColumnDefinitions="0.95*,1.35*"
                       RowDefinitions="Auto"
@@ -232,7 +221,6 @@
                       RowSpacing="14"
                       HorizontalOptions="Fill">
 
-                    <!-- Колонка 1: Активные игроки и Токио -->
                     <Border x:Name="PlayersPanel"
                             Grid.Column="0"
                             Grid.Row="0"
@@ -257,14 +245,12 @@
                         </VerticalStackLayout>
                     </Border>
 
-                    <!-- Колонка 2: Игра (кубики и рынок карт) -->
                     <VerticalStackLayout x:Name="GameplayPanel"
                                          Grid.Column="1"
                                          Grid.Row="0"
                                          Spacing="14"
                                          HorizontalOptions="Fill">
 
-                        <!-- Кубики и кнопки хода -->
                         <Border Padding="16"
                                 Stroke="#DECDBB"
                                 StrokeThickness="1.5"
@@ -287,11 +273,7 @@
                                        FontSize="12"
                                        TextColor="#6E6259"
                                        LineBreakMode="WordWrap" />
-
-                                <!-- Сетка кубиков: обычный Grid со Star-колонками.
-                                     ВАЖНО: здесь не FlexLayout — его Flex-движок измеряет детей
-                                     с бесконечной шириной, Star-колонки деградируют до
-                                     авторазмера по тексту, и кубики «прыгают» при нажатии. -->
+                                
                                 <Grid x:Name="DiceContainer"
                                       ColumnSpacing="8"
                                       RowSpacing="8"
@@ -324,7 +306,6 @@
                             </VerticalStackLayout>
                         </Border>
 
-                        <!-- Рынок спецкарт за энергию -->
                         <Border Padding="16"
                                 Stroke="#DECDBB"
                                 StrokeThickness="1.5"

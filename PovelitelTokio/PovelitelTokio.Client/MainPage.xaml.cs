@@ -12,7 +12,6 @@ public partial class MainPage : ContentPage
     private const int DefaultPort = 5000;
     private const double TwoColumnBreakpoint = 780;
 
-    // Латиница до '@', после '@' домен с точкой (например: user@mail.ru), без пробелов
     private static readonly Regex EmailRegex = new(
         @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$",
         RegexOptions.Compiled);
@@ -288,9 +287,7 @@ public partial class MainPage : ContentPage
     {
         bool diceChanged = state.LastEventText != _lastState.LastEventText;
         _lastState = state;
-
-        // Началась новая партия (или комната ждёт игроков) — скрываем
-        // баннер победы прошлой игры.
+        
         if (state.Phase != "FINISHED")
         {
             GameOverBanner.IsVisible = false;
@@ -490,7 +487,7 @@ public partial class MainPage : ContentPage
                         },
                         new Label
                         {
-                            Text = kept ? "[ЗАФИКСИР.]" : "[ПЕРЕБРОСИТЬ]",
+                            Text = kept ? "[ЗАФИКСИРОВАН]" : "[ПЕРЕБРОСИТЬ]",
                             FontSize = 10,
                             FontAttributes = FontAttributes.Bold,
                             TextColor = textColor,

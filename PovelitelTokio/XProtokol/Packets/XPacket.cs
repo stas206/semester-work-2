@@ -47,18 +47,7 @@ public class XPacket
         }
         return rawData;
     }
-
-    public T GetValue<T>(byte id) where T : struct
-    {
-        var field = GetField(id) ?? throw new KeyNotFoundException($"Field with ID {id} wasn't found.");
-        int neededSize = Marshal.SizeOf<T>();
-        if (field.FieldSize != neededSize)
-        {
-            throw new InvalidOperationException(
-                $"Can't convert field to type {typeof(T).FullName}. Have {field.FieldSize} bytes, need {neededSize}.");
-        }
-        return ByteArrayToFixedObject<T>(field.Contents);
-    }
+    
 
     public void SetValue(byte id, object structure)
     {
@@ -231,9 +220,6 @@ public class XPacket
         byte[] raw = encrypt ? packet.Encrypt().ToPacket() : packet.ToPacket();
         byte[] lengthPrefix = BitConverter.GetBytes(raw.Length);
 
-        // ConfigureAwait(false): библиотечный код не цепляется к контексту вызова,
-        // поэтому шифрование (PBKDF2 + AES) и запись в сокет могут безопасно
-        // выполняться вне UI-потока клиента
         await stream.WriteAsync(lengthPrefix, ct).ConfigureAwait(false);
         await stream.WriteAsync(raw, ct).ConfigureAwait(false);
         await stream.FlushAsync(ct).ConfigureAwait(false);

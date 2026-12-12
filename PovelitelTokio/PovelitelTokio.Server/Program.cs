@@ -11,6 +11,7 @@ var clients = new ConcurrentDictionary<string, ClientSession>();
 var sendLock = new SemaphoreSlim(1, 1);
 
 using var cts = new CancellationTokenSource();
+
 Console.CancelKeyPress += (_, e) =>
 {
     e.Cancel = true;

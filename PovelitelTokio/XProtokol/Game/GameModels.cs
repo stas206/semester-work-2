@@ -23,8 +23,7 @@ public sealed class JoinRequest
 }
 
 public sealed class PlayerActionRequest
-{
-    // "ROLL", "BUY_CARD", "REFRESH_SHOP", "END_TURN"
+{ 
     public string ActionType { get; set; } = "ROLL";
     public List<int> KeepIndices { get; set; } = new();
     public string? CardId { get; set; }
@@ -51,9 +50,7 @@ public sealed class SpecialCardDto
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int Cost { get; set; }
-    // "KEEP" (ОСТАВЬТЕ) или "DISCARD" (СБРОСЬТЕ)
     public string Type { get; set; } = "DISCARD";
-    // "VP_BOOST", "HEAL_BOOST", "ATTACK_BOOST", "TOKYO_ENTRY_VP"
     public string EffectType { get; set; } = "VP_BOOST";
     public int EffectValue { get; set; } = 1;
     public string Description { get; set; } = string.Empty;
@@ -75,14 +72,13 @@ public sealed class PlayerStateDto
 
 public sealed class DiceDto
 {
-    // "VP1", "VP2", "VP3", "ATTACK", "HEAL", "ENERGY"
     public string Face { get; set; } = "VP1";
     public bool IsKept { get; set; }
 }
 
 public sealed class GameStateDto
 {
-    public string Phase { get; set; } = "WAITING_PLAYERS"; // WAITING_PLAYERS, PLAYING, FINISHED
+    public string Phase { get; set; } = "WAITING_PLAYERS"; 
     public int MaxPlayers { get; set; } = 4;
     public string CurrentTurnPlayerId { get; set; } = string.Empty;
     public int RollsLeftInTurn { get; set; } = 3;
