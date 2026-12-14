@@ -38,12 +38,15 @@ public sealed class TokyoGameEngine
     private readonly object _lock = new();
 
     private readonly List<ServerPlayer> _players = new();
+
+    // Причина отказа во входе для сессий, которым не дали войти (одинаковые никнейм или почта).
+    private readonly Dictionary<string, string> _rejectionNotices = new();
     private readonly List<DiceDto> _dice = new();
     private readonly List<SpecialCardDto> _deck = new();
     private readonly List<SpecialCardDto> _discardPile = new();
     private readonly List<SpecialCardDto> _shopCards = new();
 
-    private string _phase = "WAITING_PLAYERS"; 
+    private string _phase = "WAITING_PLAYERS";
     private int _currentTurnIndex;
     private int _rollsLeftInTurn = 3;
     private string _tokyoPlayerId = string.Empty;
@@ -68,6 +71,30 @@ public sealed class TokyoGameEngine
                     EnteredGame = true,
                     PlayerId = existing.Id,
                     Message = "Вы уже в игре."
+                };
+            }
+
+            // Проверка на одинаковые никнеймы и почты: не даём войти двум игрокам
+            // с одинаковым ником или с одинаковой почтой.
+            if (_players.Any(p => string.Equals(p.Nickname, cleanNick, StringComparison.OrdinalIgnoreCase)))
+            {
+                string message = $"Никнейм \"{cleanNick}\" уже занят другим игроком. Придумайте другой ник.";
+                _rejectionNotices[sessionId] = message;
+                return new JoinResult
+                {
+                    EnteredGame = false,
+                    Message = message
+                };
+            }
+
+            if (_players.Any(p => string.Equals(p.Email, cleanEmail, StringComparison.OrdinalIgnoreCase)))
+            {
+                string message = $"Почта {cleanEmail} уже используется другим игроком. Введите другую почту.";
+                _rejectionNotices[sessionId] = message;
+                return new JoinResult
+                {
+                    EnteredGame = false,
+                    Message = message
                 };
             }
 
@@ -102,10 +129,12 @@ public sealed class TokyoGameEngine
             };
         }
     }
+
     public void RemoveSession(string sessionId, string? playerId)
     {
         lock (_lock)
         {
+            _rejectionNotices.Remove(sessionId);
 
             int idx = !string.IsNullOrEmpty(playerId)
                 ? _players.FindIndex(p => p.Id == playerId)
@@ -373,6 +402,13 @@ public sealed class TokyoGameEngine
             bool isPlayer = _players.Any(p => p.SessionId == sessionId);
             if (!isPlayer)
             {
+                // Если игроку отказали во входе (одинаковые никнейм или почта),
+                // показываем ему причину отказа вместо общего текста наблюдателя.
+                if (_rejectionNotices.TryGetValue(sessionId, out string? rejection))
+                {
+                    return BuildSnapshotInternal(isSpectator: true, roomNotice: rejection);
+                }
+
                 string notice = _phase == "PLAYING"
                     ? "Игра уже идёт. Доступен только просмотр счёта."
                     : _phase == "FINISHED"
@@ -505,17 +541,20 @@ public sealed class TokyoGameEngine
                 {
                     buyer.Health = Math.Min(10, buyer.Health + card.EffectValue);
                 }
+
                 break;
 
             case "ATTACK_BOOST":
                 if (!string.Equals(card.Type, "KEEP", StringComparison.OrdinalIgnoreCase))
                 {
-                    var targets = _players.Where(p => p.IsAlive && p.Id != buyer.Id && p.IsInTokyo != buyer.IsInTokyo).ToList();
+                    var targets = _players.Where(p => p.IsAlive && p.Id != buyer.Id && p.IsInTokyo != buyer.IsInTokyo)
+                        .ToList();
                     foreach (var target in targets)
                     {
                         DamagePlayerInternal(target, buyer, card.EffectValue, new List<string>());
                     }
                 }
+
                 break;
         }
 
@@ -576,7 +615,8 @@ public sealed class TokyoGameEngine
                 .Sum(c => c.EffectValue);
             int totalDamage = attackCount + bonusAttack;
 
-            var targets = _players.Where(p => p.IsAlive && p.Id != active.Id && p.IsInTokyo != active.IsInTokyo).ToList();
+            var targets = _players.Where(p => p.IsAlive && p.Id != active.Id && p.IsInTokyo != active.IsInTokyo)
+                .ToList();
             foreach (var target in targets)
             {
                 DamagePlayerInternal(target, active, totalDamage, events);
@@ -606,6 +646,7 @@ public sealed class TokyoGameEngine
                 if (_tokyoPlayerId == target.Id)
                     _tokyoPlayerId = string.Empty;
             }
+
             events.Add($"{target.Nickname} выбыл (-{damage} HP)");
         }
         else
@@ -615,6 +656,7 @@ public sealed class TokyoGameEngine
                 target.IsInTokyo = false;
                 SetTokyoOwnerInternal(attacker, events);
             }
+
             events.Add($"{target.Nickname} -{damage} HP");
         }
     }
@@ -723,13 +765,45 @@ public sealed class TokyoGameEngine
 
     private static List<SpecialCardDto> BuildCardPool() =>
     [
-        new() { Id = "c1", Name = "Мгновенная слава", Cost = 3, Type = "DISCARD", EffectType = "VP_BOOST", EffectValue = 2, Description = "Сразу +2 ОП (сброс)" },
-        new() { Id = "c2", Name = "Живая регенерация", Cost = 3, Type = "DISCARD", EffectType = "HEAL_BOOST", EffectValue = 3, Description = "Сразу +3 HP вне Токио (сброс)" },
-        new() { Id = "c3", Name = "Удар монстра", Cost = 4, Type = "DISCARD", EffectType = "ATTACK_BOOST", EffectValue = 2, Description = "Сразу 2 урона по целям (сброс)" },
-        new() { Id = "c4", Name = "Яростные когти", Cost = 4, Type = "KEEP", EffectType = "ATTACK_BOOST", EffectValue = 1, Description = "+1 к урону при атаке (остаётся)" },
-        new() { Id = "c5", Name = "Король мегаполиса", Cost = 5, Type = "KEEP", EffectType = "TOKYO_ENTRY_VP", EffectValue = 1, Description = "+1 доп. ОП при входе в Токио (остаётся)" },
-        new() { Id = "c6", Name = "Счастливый бросок", Cost = 2, Type = "DISCARD", EffectType = "VP_BOOST", EffectValue = 1, Description = "Сразу +1 ОП (сброс)" },
-        new() { Id = "c7", Name = "Громовой рёв", Cost = 5, Type = "DISCARD", EffectType = "VP_BOOST", EffectValue = 3, Description = "Сразу +3 ОП (сброс)" },
-        new() { Id = "c8", Name = "Регенерация энергии", Cost = 3, Type = "DISCARD", EffectType = "HEAL_BOOST", EffectValue = 2, Description = "Сразу +2 HP вне Токио (сброс)" }
+        new()
+        {
+            Id = "c1", Name = "Мгновенная слава", Cost = 3, Type = "DISCARD", EffectType = "VP_BOOST", EffectValue = 2,
+            Description = "Сразу +2 ОП (сброс)"
+        },
+        new()
+        {
+            Id = "c2", Name = "Живая регенерация", Cost = 3, Type = "DISCARD", EffectType = "HEAL_BOOST",
+            EffectValue = 3, Description = "Сразу +3 HP вне Токио (сброс)"
+        },
+        new()
+        {
+            Id = "c3", Name = "Удар монстра", Cost = 4, Type = "DISCARD", EffectType = "ATTACK_BOOST", EffectValue = 2,
+            Description = "Сразу 2 урона по целям (сброс)"
+        },
+        new()
+        {
+            Id = "c4", Name = "Яростные когти", Cost = 4, Type = "KEEP", EffectType = "ATTACK_BOOST", EffectValue = 1,
+            Description = "+1 к урону при атаке (остаётся)"
+        },
+        new()
+        {
+            Id = "c5", Name = "Король мегаполиса", Cost = 5, Type = "KEEP", EffectType = "TOKYO_ENTRY_VP",
+            EffectValue = 1, Description = "+1 доп. ОП при входе в Токио (остаётся)"
+        },
+        new()
+        {
+            Id = "c6", Name = "Счастливый бросок", Cost = 2, Type = "DISCARD", EffectType = "VP_BOOST", EffectValue = 1,
+            Description = "Сразу +1 ОП (сброс)"
+        },
+        new()
+        {
+            Id = "c7", Name = "Громовой рёв", Cost = 5, Type = "DISCARD", EffectType = "VP_BOOST", EffectValue = 3,
+            Description = "Сразу +3 ОП (сброс)"
+        },
+        new()
+        {
+            Id = "c8", Name = "Регенерация энергии", Cost = 3, Type = "DISCARD", EffectType = "HEAL_BOOST",
+            EffectValue = 2, Description = "Сразу +2 HP вне Токио (сброс)"
+        }
     ];
 }
